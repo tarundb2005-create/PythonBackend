@@ -6,7 +6,15 @@ app = FastAPI()
 class Reg(BaseModel):
     name: str = Field(min_length = 3)
     email_id: EmailStr
-    age : int = Field(default = 21 , ge = 18 , le = 60)
+    age : int = Field(default = 18 , ge = 18 , le = 60)
+
+class AgeUpdate(BaseModel):
+    age : int = Field(ge = 18 , le = 60)
+
+class UserUpdate(BaseModel):
+    name: str = Field(min_length = 3)
+    age : int = Field( le = 60 , ge = 18)
+
 
 users = {
     "tarun@gmail.com": {"name": "Tarun", "age": 21},
@@ -38,3 +46,25 @@ def user(data: Reg):
 @app.get("/users",status_code= 200)
 def get_users():
     return users
+
+@app.get("/users/{email_id}")
+def get_details(email_id):
+    if email_id not in users:
+        raise HTTPException(status_code = 404 , detail = "Not Found")
+    return users[email_id]
+
+@app.patch("/users/{email_id}")
+def updateAge(email_id : EmailStr, data:AgeUpdate):
+    if email_id not in users:
+        raise HTTPException(status_code=404 , detail = "Not found")
+    users[email_id]["age"] = data.age
+    return users[email_id]
+
+@app.put("/users/{email_id}",status_code = 200)
+def updateUser(email_id : EmailStr , data:UserUpdate):
+    if email_id not in users:
+        raise HTTPException(status_code = 404 , detail = "Not Found")
+    if data.name.strip().lower() == 'admin':
+        raise HTTPException(status_code = 400 , detail = "the user name is reserved")
+    users[email_id] = data.model_dump()
+    return users[email_id]
