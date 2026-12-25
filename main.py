@@ -8,10 +8,10 @@ class Reg(BaseModel):
     email_id: EmailStr
     age : int = Field(default = 21 , ge = 18 , le = 60)
 
-users = [
-    {"name": "Tarun", "email_id": "tarun@gmail.com", "age": 21},
-    {"name": "Rahul", "email_id": "rahul@gmail.com", "age": 22}
-]
+users = {
+    "tarun@gmail.com": {"name": "Tarun", "age": 21},
+    "rahul@gmail.com": {"name": "Rahul", "age": 22}
+}
 
 
 @app.get("/")
@@ -24,10 +24,9 @@ def user(data: Reg):
     if data.name.strip().lower() == 'admin':
         raise HTTPException(status_code = 400, detail = "This username is reserved")
     
-    for i in users:
-        if i['email_id'] == data.email_id:
-            raise HTTPException(status_code=409 , detail= "the email is already registered")
-    users.append(data.model_dump())
+    if data.email_id in users:
+        raise HTTPException(status_code=409 , detail= "the email is already registered")
+    users[data.email_id] = data.model_dump()
 
     return {
         "message": "successful",
@@ -35,3 +34,7 @@ def user(data: Reg):
         "email_id": data.email_id,
         "age":data.age
     }
+
+@app.get("/users",status_code= 200)
+def get_users():
+    return users
