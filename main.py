@@ -14,6 +14,8 @@ class AgeUpdate(BaseModel):
 class UserUpdate(BaseModel):
     name: str = Field(min_length = 3)
     age : int = Field( le = 60 , ge = 18)
+class UserDel(BaseModel):
+    email_id: EmailStr
 
 
 users = {
@@ -68,3 +70,12 @@ def updateUser(email_id : EmailStr , data:UserUpdate):
         raise HTTPException(status_code = 400 , detail = "the user name is reserved")
     users[email_id] = data.model_dump()
     return users[email_id]
+
+@app.delete("/users/{email_id}",status_code=200)
+def delUser(email_id : EmailStr):
+    if email_id not in users:
+        raise HTTPException(status_code= 404 , detail = "Not Found")
+    users.pop(email_id)
+    return {
+        "message" : "user deleted successfully"
+        }
