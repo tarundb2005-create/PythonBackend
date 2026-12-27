@@ -20,7 +20,8 @@ class UserDel(BaseModel):
 
 users = {
     "tarun@gmail.com": {"name": "Tarun", "age": 21},
-    "rahul@gmail.com": {"name": "Rahul", "age": 22}
+    "rahul@gmail.com": {"name": "Rahul", "age": 22},
+    "arun@gmail.com": {"name": "Arun", "age": 25}
 }
 
 
@@ -79,3 +80,15 @@ def delUser(email_id : EmailStr):
     return {
         "message" : "user deleted successfully"
         }
+@app.get("/users")
+def getage(age:int | None = None):
+    if age is None:
+        return users
+
+    return{
+        email_id:details
+        for email_id , details in users.items()
+        if details['age'] >= age
+        
+    }
+
