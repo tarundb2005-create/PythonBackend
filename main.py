@@ -14,9 +14,9 @@ class AgeUpdate(BaseModel):
 class UserUpdate(BaseModel):
     name: str = Field(min_length = 3)
     age : int = Field( le = 60 , ge = 18)
-class UserDel(BaseModel):
-    email_id: EmailStr
-
+class UserOut(BaseModel):
+    name: str
+    age:int
 
 users = {
     "tarun@gmail.com": {"name": "Tarun", "age": 21},
@@ -37,7 +37,7 @@ def user(data: Reg):
     
     if data.email_id in users:
         raise HTTPException(status_code=409 , detail= "the email is already registered")
-    users[data.email_id] = data.model_dump()
+    users[data.email_id] = data.model_dump(exclude={"email_id"})
 
     return {
         "message": "successful",
@@ -46,12 +46,8 @@ def user(data: Reg):
         "age":data.age
     }
 
-@app.get("/users",status_code= 200)
-def get_users():
-    return users
-
-@app.get("/users/{email_id}")
-def get_details(email_id):
+@app.get("/users/{email_id}",response_model=UserOut)
+def get_details(email_id:EmailStr):
     if email_id not in users:
         raise HTTPException(status_code = 404 , detail = "Not Found")
     return users[email_id]
